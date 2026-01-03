@@ -5,6 +5,7 @@
     <title>Rule-Based Chatbot</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
 
 <div class="chat-container">
@@ -18,11 +19,61 @@
     </div>
 
     <div class="chat-input">
-        <input type="text" id="user-input" placeholder="Type a message..." onkeypress="handleEnter(event)">
+        <input 
+            type="text" 
+            id="user-input" 
+            placeholder="Type a message..." 
+            onkeypress="handleEnter(event)"
+        >
         <button onclick="sendMessage()">Send</button>
     </div>
 </div>
 
-<script src="/static/script.js"></script>
+<script>
+function sendMessage() {
+    const input = document.getElementById("user-input");
+    const message = input.value.trim();
+    if (message === "") return;
+
+    const chatBox = document.getElementById("chat-box");
+
+    // user message
+    const userDiv = document.createElement("div");
+    userDiv.className = "user-message";
+    userDiv.innerText = message;
+    chatBox.appendChild(userDiv);
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        const botDiv = document.createElement("div");
+        botDiv.className = "bot-message";
+        botDiv.innerText = data.reply;
+        chatBox.appendChild(botDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    })
+    .catch(error => {
+        const errDiv = document.createElement("div");
+        errDiv.className = "bot-message";
+        errDiv.innerText = "Error ❌ Bot not responding";
+        chatBox.appendChild(errDiv);
+    });
+
+    input.value = "";
+}
+
+function handleEnter(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+}
+</script>
+
 </body>
 </html>
